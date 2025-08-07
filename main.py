@@ -106,9 +106,14 @@ class ClaudeDailySummary:
                                 if line.strip():
                                     msg = json.loads(line)
                                     # Check if message is from target date
-                                    msg_date = datetime.fromisoformat(
+                                    # Convert to Mexico City timezone (CT)
+                                    from zoneinfo import ZoneInfo
+                                    msg_datetime = datetime.fromisoformat(
                                         msg['timestamp'].replace('Z', '+00:00')
-                                    ).date()
+                                    )
+                                    # Convert from UTC to Mexico City time
+                                    msg_datetime_ct = msg_datetime.astimezone(ZoneInfo('America/Mexico_City'))
+                                    msg_date = msg_datetime_ct.date()
                                     
                                     if msg_date == target_date:
                                         session_messages.append(msg)
@@ -221,9 +226,13 @@ class ClaudeDailySummary:
     
     def _format_single_message(self, msg: Dict) -> str:
         """Format a single message for the summary"""
-        timestamp = datetime.fromisoformat(
+        from zoneinfo import ZoneInfo
+        # Convert timestamp to Mexico City time
+        msg_datetime = datetime.fromisoformat(
             msg['timestamp'].replace('Z', '+00:00')
-        ).strftime('%H:%M')
+        )
+        msg_datetime_ct = msg_datetime.astimezone(ZoneInfo('America/Mexico_City'))
+        timestamp = msg_datetime_ct.strftime('%H:%M')
         
         if msg['type'] == 'user':
             content = msg['message'].get('content', '')
